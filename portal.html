@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#667eea">
+    <title>Teacher Portal - UP Police Quiz System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: clamp(15px, 4vw, 20px);
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: clamp(15px, 4vw, 20px);
+            margin-bottom: clamp(20px, 5vw, 30px);
+            text-align: center;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: clamp(1.3rem, 5vw, 1.6rem);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .header p {
+            font-size: clamp(0.85rem, 3vw, 0.95rem);
+            opacity: 0.9;
+        }
+
+        .session-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: clamp(0.75rem, 2.5vw, 0.85rem);
+            display: inline-block;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .welcome-card {
+            background: white;
+            border-radius: 15px;
+            padding: clamp(20px, 5vw, 25px);
+            margin-bottom: clamp(20px, 5vw, 30px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome-card h2 {
+            color: #667eea;
+            font-size: clamp(1.2rem, 4.5vw, 1.4rem);
+            margin-bottom: 10px;
+        }
+
+        .welcome-card p {
+            color: #6b7280;
+            line-height: 1.6;
+            font-size: clamp(0.9rem, 3.5vw, 1rem);
+        }
+
+        .cards-grid {
+            display: grid;
+            gap: clamp(15px, 4vw, 20px);
+            animation: fadeIn 0.7s ease-out;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 20px;
+            padding: clamp(30px, 7vw, 35px) clamp(25px, 6vw, 30px);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            border: 3px solid #e5e7eb;
+        }
+
+        .action-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .action-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .action-card:active {
+            transform: translateY(-2px);
+        }
+
+        .card-icon {
+            font-size: clamp(3rem, 10vw, 4rem);
+            margin-bottom: clamp(15px, 4vw, 20px);
+            display: block;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .action-card h3 {
+            color: #1f2937;
+            font-size: clamp(1.3rem, 5vw, 1.5rem);
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .action-card p {
+            color: #6b7280;
+            font-size: clamp(0.9rem, 3.5vw, 1rem);
+            line-height: 1.5;
+        }
+
+        .card-quiz {
+            border-color: #e5e7eb;
+        }
+
+        .card-quiz:hover {
+            border-color: #667eea;
+        }
+
+        .card-results {
+            border-color: #e5e7eb;
+        }
+
+        .card-results:hover {
+            border-color: #10b981;
+        }
+
+        .card-logout {
+            border-color: #e5e7eb;
+            background: #fef2f2;
+        }
+
+        .card-logout:hover {
+            border-color: #ef4444;
+            background: #fee2e2;
+        }
+
+        .card-logout h3 {
+            color: #ef4444;
+        }
+
+        .stats-bar {
+            background: white;
+            border-radius: 15px;
+            padding: clamp(15px, 4vw, 20px);
+            margin-top: clamp(20px, 5vw, 30px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(clamp(100px, 30vw, 120px), 1fr));
+            gap: clamp(15px, 4vw, 20px);
+            text-align: center;
+        }
+
+        .stat-item {
+            padding: clamp(8px, 2vw, 10px);
+        }
+
+        .stat-value {
+            font-size: clamp(1.8rem, 7vw, 2rem);
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: clamp(0.75rem, 3vw, 0.85rem);
+            margin-top: 5px;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: clamp(30px, 7vw, 40px);
+            padding: clamp(15px, 4vw, 20px);
+            font-size: clamp(0.8rem, 3vw, 0.9rem);
+            opacity: 0.8;
+        }
+
+        /* SESSION TIMEOUT MODAL */
+        .timeout-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .timeout-modal.active {
+            display: flex;
+        }
+
+        .timeout-content {
+            background: white;
+            padding: clamp(30px, 7vw, 40px);
+            border-radius: 20px;
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+        }
+
+        .timeout-icon {
+            font-size: clamp(4rem, 12vw, 5rem);
+            margin-bottom: 20px;
+        }
+
+        .timeout-content h2 {
+            color: #ef4444;
+            font-size: clamp(1.5rem, 6vw, 1.8rem);
+            margin-bottom: 15px;
+        }
+
+        .timeout-content p {
+            color: #6b7280;
+            margin-bottom: 25px;
+            font-size: clamp(0.9rem, 3.5vw, 1rem);
+            line-height: 1.6;
+        }
+
+        .timeout-timer {
+            font-size: clamp(2.5rem, 10vw, 3rem);
+            font-weight: bold;
+            color: #ef4444;
+            margin: 20px 0;
+        }
+
+        .timeout-btn {
+            width: 100%;
+            padding: clamp(14px, 3.5vw, 16px);
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: clamp(1rem, 4vw, 1.1rem);
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .timeout-btn:hover {
+            opacity: 0.9;
+        }
+
+        .timeout-btn-secondary {
+            background: #6b7280;
+        }
+
+        /* Mobile Optimization */
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.2rem;
+            }
+
+            .action-card {
+                padding: 25px 20px;
+            }
+
+            .card-icon {
+                font-size: 2.5rem;
+            }
+
+            .action-card h3 {
+                font-size: 1.2rem;
+            }
+
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Tablet */
+        @media (min-width: 768px) {
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .card-logout {
+                grid-column: span 2;
+                max-width: 400px;
+                margin: 0 auto;
+            }
+        }
+
+        /* Large Screens */
+        @media (min-width: 1440px) {
+            .container {
+                max-width: 1200px;
+            }
+
+            .header h1 {
+                font-size: 2.2rem;
+            }
+
+            .action-card {
+                padding: 50px 40px;
+            }
+
+            .card-icon {
+                font-size: 5rem;
+            }
+
+            .action-card h3 {
+                font-size: 2rem;
+            }
+
+            .action-card p {
+                font-size: 1.2rem;
+            }
+
+            .stat-value {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- SESSION TIMEOUT MODAL -->
+    <div class="timeout-modal" id="timeoutModal">
+        <div class="timeout-content">
+            <div class="timeout-icon">⏰</div>
+            <h2>Session Timeout Warning</h2>
+            <p>आपका session जल्द expire हो जाएगा।</p>
+            <div class="timeout-timer" id="timeoutTimer">60</div>
+            <p style="font-size: clamp(0.85rem, 3vw, 0.9rem);">Continue करने के लिए button click करें।</p>
+            <button class="timeout-btn" onclick="continueSession()">
+                ✅ Continue Session
+            </button>
+            <button class="timeout-btn timeout-btn-secondary" onclick="logoutNow()">
+                🚪 Logout
+            </button>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1>👨‍🏫 Teacher Portal</h1>
+        <p>UP Police Quiz Management System</p>
+        <div class="session-info" id="sessionInfo">
+            🕐 Session: Active
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="welcome-card">
+            <h2>🙏 Welcome, Teacher!</h2>
+            <p>यहां से आप quiz generate कर सकते हैं, student results देख सकते हैं, और system manage कर सकते हैं।</p>
+        </div>
+
+        <div class="cards-grid">
+            <!-- Quiz Generator Card -->
+            <div class="action-card card-quiz" onclick="navigateTo('quiz-generator.html')">
+                <span class="card-icon">📝</span>
+                <h3>Quiz बनाएं</h3>
+                <p>Students और Questions की Excel files upload करके नई quiz generate करें</p>
+            </div>
+
+            <!-- Results Card -->
+            <div class="action-card card-results" onclick="navigateTo('results.html')">
+                <span class="card-icon">📊</span>
+                <h3>Results देखें</h3>
+                <p>Student results, statistics, और reports देखें और export करें</p>
+            </div>
+
+            <!-- Logout Card -->
+            <div class="action-card card-logout" onclick="handleLogout()">
+                <span class="card-icon">🚪</span>
+                <h3>Logout</h3>
+                <p>Portal से बाहर निकलें</p>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value" id="totalQuizzes">-</div>
+                <div class="stat-label">Total Quizzes</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalStudents">-</div>
+                <div class="stat-label">Total Students</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="avgScore">-</div>
+                <div class="stat-label">Avg Score</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            © 2025 UP Police Radio Headquarters<br>
+            Training Management System v2.0
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getDatabase, ref, get } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC1qFHjx_ojBOlyJLGENttpwmIVot9Qk8U",
+            authDomain: "ao-trg-quiz-system.firebaseapp.com",
+            databaseURL: "https://ao-trg-quiz-system-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "ao-trg-quiz-system",
+            storageBucket: "ao-trg-quiz-system.firebasestorage.app",
+            messagingSenderId: "1055311637803",
+            appId: "1:1055311637803:web:65d262f394858220e3a96e"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+
+        // SESSION TIMEOUT CONFIGURATION
+        const SESSION_DURATION = 30 * 60 * 1000; // 30 minutes
+        const WARNING_TIME = 60 * 1000; // 1 minute warning
+        let sessionTimer = null;
+        let warningTimer = null;
+        let warningCountdown = null;
+
+        // Check if logged in
+        if (sessionStorage.getItem('teacherLoggedIn') !== 'true') {
+            window.location.href = 'index.html';
+        } else {
+            initializeSession();
+            loadStats();
+        }
+
+        // SESSION MANAGEMENT
+        function initializeSession() {
+            const loginTime = sessionStorage.getItem('loginTime');
+            if (!loginTime) {
+                sessionStorage.setItem('loginTime', new Date().toISOString());
+            }
+
+            resetSessionTimer();
+            
+            // Track user activity to reset timer
+            ['mousedown', 'keydown', 'scroll', 'touchstart'].forEach(event => {
+                document.addEventListener(event, () => {
+                    if (sessionStorage.getItem('teacherLoggedIn') === 'true') {
+                        resetSessionTimer();
+                    }
+                }, { passive: true });
+            });
+
+            updateSessionInfo();
+        }
+
+        function resetSessionTimer() {
+            // Clear existing timers
+            if (sessionTimer) clearTimeout(sessionTimer);
+            if (warningTimer) clearTimeout(warningTimer);
+            if (warningCountdown) clearInterval(warningCountdown);
+
+            // Hide warning modal
+            document.getElementById('timeoutModal').classList.remove('active');
+
+            // Set new session timer
+            sessionTimer = setTimeout(() => {
+                autoLogout();
+            }, SESSION_DURATION);
+
+            // Set warning timer (1 minute before expiry)
+            warningTimer = setTimeout(() => {
+                showTimeoutWarning();
+            }, SESSION_DURATION - WARNING_TIME);
+        }
+
+        function showTimeoutWarning() {
+            document.getElementById('timeoutModal').classList.add('active');
+            
+            let countdown = 60;
+            document.getElementById('timeoutTimer').textContent = countdown;
+
+            warningCountdown = setInterval(() => {
+                countdown--;
+                document.getElementById('timeoutTimer').textContent = countdown;
+                
+                if (countdown <= 0) {
+                    clearInterval(warningCountdown);
+                    autoLogout();
+                }
+            }, 1000);
+        }
+
+        function autoLogout() {
+            clearAllTimers();
+            sessionStorage.removeItem('teacherLoggedIn');
+            sessionStorage.removeItem('loginTime');
+            alert('⏰ Session expired!\n\nआपका session timeout हो गया। कृपया फिर से login करें।');
+            window.location.href = 'index.html';
+        }
+
+        function clearAllTimers() {
+            if (sessionTimer) clearTimeout(sessionTimer);
+            if (warningTimer) clearTimeout(warningTimer);
+            if (warningCountdown) clearInterval(warningCountdown);
+        }
+
+        window.continueSession = function() {
+            resetSessionTimer();
+            console.log('✅ Session continued');
+        };
+
+        window.logoutNow = function() {
+            clearAllTimers();
+            handleLogout();
+        };
+
+        function updateSessionInfo() {
+            const loginTime = new Date(sessionStorage.getItem('loginTime'));
+            const now = new Date();
+            const elapsed = Math.floor((now - loginTime) / 60000); // minutes
+            
+            const sessionInfo = document.getElementById('sessionInfo');
+            if (elapsed < 1) {
+                sessionInfo.textContent = '🕐 Session: Just logged in';
+            } else if (elapsed < 30) {
+                sessionInfo.textContent = `🕐 Session: ${elapsed} min active`;
+            } else {
+                sessionInfo.textContent = '🕐 Session: Active';
+            }
+
+            // Update every minute
+            setTimeout(updateSessionInfo, 60000);
+        }
+
+        // Load statistics
+        async function loadStats() {
+            try {
+                // Load quizzes count
+                const quizzesRef = ref(database, 'quizzes');
+                const quizzesSnapshot = await get(quizzesRef);
+                const quizzesCount = quizzesSnapshot.exists() ? Object.keys(quizzesSnapshot.val()).length : 0;
+                document.getElementById('totalQuizzes').textContent = quizzesCount;
+
+                // Load results count
+                const resultsRef = ref(database, 'quizResults');
+                const resultsSnapshot = await get(resultsRef);
+                
+                if (resultsSnapshot.exists()) {
+                    const results = Object.values(resultsSnapshot.val());
+                    document.getElementById('totalStudents').textContent = results.length;
+                    
+                    // Calculate average score
+                    const avgScore = results.reduce((sum, r) => sum + (r.percentage || 0), 0) / results.length;
+                    document.getElementById('avgScore').textContent = Math.round(avgScore) + '%';
+                } else {
+                    document.getElementById('totalStudents').textContent = '0';
+                    document.getElementById('avgScore').textContent = '-';
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+                document.getElementById('totalQuizzes').textContent = '-';
+                document.getElementById('totalStudents').textContent = '-';
+                document.getElementById('avgScore').textContent = '-';
+            }
+        }
+
+        // Navigation function
+        window.navigateTo = function(page) {
+            window.location.href = page;
+        };
+
+        // Logout function with confirmation
+        window.handleLogout = function() {
+            if (confirm('क्या आप सच में logout करना चाहते हैं?')) {
+                clearAllTimers();
+                sessionStorage.removeItem('teacherLoggedIn');
+                sessionStorage.removeItem('loginTime');
+                window.location.href = 'index.html';
+            }
+        };
+
+        // Prevent back button after logout
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+                if (sessionStorage.getItem('teacherLoggedIn') !== 'true') {
+                    window.location.href = 'index.html';
+                }
+            }
+        });
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', function() {
+            // Don't clear session on refresh, only on actual logout
+            // Session will auto-expire based on timer
+        });
+    </script>
+    <!-- Service Worker Registration -->
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+            .then(reg => console.log('✅ Service Worker registered'))
+            .catch(err => console.log('❌ SW registration failed:', err));
+    });
+}
+</script>
+</body>
+</html>
+</body>
+</html>
+

@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - UP Police Radio Training</title>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent; 
+            user-select: none; 
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        
+        .quiz-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 40px rgba(0,0,0,0.2);
+        }
+        
+        .quiz-header {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: clamp(15px, 4vw, 20px);
+            text-align: center;
+        }
+        
+        .quiz-header h1 {
+            font-size: clamp(1.1rem, 4vw, 1.3rem);
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+        
+        .quiz-info {
+            display: flex;
+            justify-content: center;
+            gap: clamp(8px, 3vw, 12px);
+            margin-top: 12px;
+            flex-wrap: wrap;
+            font-size: clamp(0.75rem, 3vw, 0.85rem);
+        }
+        
+        .info-item {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 10px;
+            border-radius: 12px;
+            white-space: nowrap;
+        }
+        
+        /* TIMER - MOBILE OPTIMIZED */
+        .timer-container {
+            background: white;
+            padding: clamp(12px, 3vw, 15px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            gap: clamp(8px, 2vw, 15px);
+        }
+        
+        .timer-container.active { 
+            display: flex; 
+        }
+        
+        .timer {
+            font-size: clamp(1.2rem, 5vw, 1.5rem);
+            font-weight: bold;
+            color: #667eea;
+            white-space: nowrap;
+            min-width: fit-content;
+        }
+        
+        .timer.warning {
+            color: #ef4444;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            min-width: 50px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+        
+        .question-counter {
+            font-weight: 600;
+            color: #374151;
+            font-size: clamp(0.8rem, 3vw, 0.9rem);
+            white-space: nowrap;
+        }
+        
+        /* LOADING */
+        .loading {
+            text-align: center;
+            padding: clamp(40px, 10vw, 60px) 20px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: clamp(40px, 10vw, 50px);
+            height: clamp(40px, 10vw, 50px);
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* ALREADY ATTEMPTED SCREEN */
+        .already-attempted {
+            display: none;
+            text-align: center;
+            padding: clamp(30px, 8vw, 40px) 20px;
+        }
+        
+        .already-attempted.active {
+            display: block;
+        }
+        
+        .already-attempted-icon {
+            font-size: clamp(5rem, 15vw, 6rem);
+            margin-bottom: 20px;
+        }
+        
+        .already-attempted h2 {
+            color: #ef4444;
+            font-size: clamp(1.5rem, 6vw, 2rem);
+            margin-bottom: 20px;
+        }
+        
+        .previous-result-box {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 15px;
+            padding: clamp(20px, 5vw, 25px);
+            margin: 20px auto;
+            max-width: 500px;
+            text-align: left;
+        }
+        
+        .previous-result-box h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .result-row:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            font-weight: 600;
+            color: #6b7280;
+        }
+        
+        .result-value {
+            font-weight: bold;
+            color: #1f2937;
+        }
+        
+        /* UNAUTHORIZED ACCESS SCREEN */
+        .unauthorized-screen {
+            display: none;
+            text-align: center;
+            padding: clamp(30px, 8vw, 40px) 20px;
+        }
+        
+        .unauthorized-screen.active {
+            display: block;
+        }
+        
+        .unauthorized-icon {
+            font-size: clamp(5rem, 15vw, 6rem);
+            margin-bottom: 20px;
+        }
+        
+        .unauthorized-screen h2 {
+            color: #ef4444;
+            font-size: clamp(1.5rem, 6vw, 2rem);
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        
+        .unauthorized-box {
+            background: #fee2e2;
+            border: 2px solid #ef4444;
+            border-radius: 15px;
+            padding: clamp(20px, 5vw, 25px);
+            margin: 20px auto;
+            max-width: 500px;
+            text-align: left;
+        }
+        
+        .unauthorized-box p {
+            color: #991b1b;
+            line-height: 1.8;
+            margin-bottom: 10px;
+            font-size: clamp(0.9rem, 3.5vw, 1rem);
+        }
+        
+        /* LOCATION MODAL - MOBILE OPTIMIZED */
+        .location-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .location-modal.active { 
+            display: flex; 
+        }
+        
+        .modal-content {
+            background: white;
+            padding: clamp(30px, 8vw, 40px) clamp(20px, 6vw, 30px);
+            border-radius: 20px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .modal-content h2 {
+            font-size: clamp(1.2rem, 5vw, 1.5rem);
+            margin-bottom: 15px;
+        }
+        
+        .modal-content p {
+            font-size: clamp(0.9rem, 3.5vw, 1rem);
+            line-height: 1.8;
+        }
+        
+        .modal-icon { 
+            font-size: clamp(3.5rem, 12vw, 5rem); 
+            margin-bottom: 20px; 
+        }
+        
+        .modal-btn {
+            width: 100%;
+            padding: clamp(14px, 4vw, 16px);
+            border: none;
+            border-radius: 12px;
+            font-size: clamp(1rem, 4vw, 1.1rem);
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        
+        .btn-allow {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        
+        .btn-deny { 
+            background: #f3f4f6; 
+            color: #6b7280; 
+        }
+        
+        /* TAB WARNING - IMPROVED */
+        .warning-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(239, 68, 68, 0.95);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .warning-overlay.active { 
+            display: flex; 
+        }
+        
+        .warning-content {
+            background: white;
+            padding: clamp(30px, 8vw, 40px);
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        .warning-content h2 {
+            font-size: clamp(1.5rem, 6vw, 2rem);
+            margin-bottom: 15px;
+        }
+        
+        .warning-content p {
+            font-size: clamp(0.9rem, 3.5vw, 1rem);
+            margin: 15px 0;
+        }
+        
+        .warning-count {
+            font-size: clamp(2.5rem, 10vw, 3rem);
+            font-weight: bold;
+            color: #ef4444;
+            margin: 20px 0;
+        }
+        
+        .warning-remaining {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 20px 0;
+            font-size: clamp(0.9rem, 3.5vw, 1rem);
+            font-weight: bold;
+            color: #92400e;
+        }
+        
+        .continue-btn {
+            background: #10b981;
+            color: white;
+            padding: clamp(14px, 4vw, 16px) clamp(24px, 6vw, 32px);
+            border: none;
+            border-radius: 12px;
+            font-size: clamp(1rem, 4vw, 1.1rem);
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        /* STUDENT INFO */
+        .quiz-body {
+            padding: clamp(15px, 4vw, 20px);
+            padding-bottom: 100px;
+        }
+        
+        .student-info {
+            background: #f9fafb;
+            padding: clamp(15px, 4vw, 20px);
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+            font-size: clamp(0.85rem, 3.5vw, 0.95rem);
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: clamp(12px, 3.5vw, 14px) 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: clamp(0.95rem, 4vw, 1.05rem);
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+        
+        .input-group input:disabled {
+            background: #f3f4f6;
+            color: #6b7280;
+            cursor: not-allowed;
+        }
+        
+        .start-quiz-btn {
+            width: 100%;
+            padding: clamp(16px, 4vw, 18px);
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: clamp(1.1rem, 4.5vw, 1.2rem);
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+        
+        .start-quiz-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .info-box {
+            background: #dbeafe;
+            border: 2px solid #3b82f6;
+            border-radius: 10px;
+            padding: clamp(12px, 3vw, 15px);
+            margin-bottom: 20px;
+        }
+        
+        .info-box ul {
+            margin-left: 20px;
+            color: #1e3a8a;
+            line-height: 1.8;
+            font-size: clamp(0.85rem, 3.5vw, 0.95rem);
+        }
+        
+        /* QUESTIONS - MOBILE OPTIMIZED */
+        .questions-section {
+            display: none;
+        }
+        
+        .questions-section.active {
+            display: block;
+        }
+        
+        .question-card {
+            background: #f9fafb;
+            padding: clamp(15px, 4vw, 20px);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #e5e7eb;
+        }
+        
+        .question-card.answered {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+        
+        .question-text {
+            font-size: clamp(1rem, 4vw, 1.1rem);
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 18px;
+            line-height: 1.6;
+        }
+        
+        .options {
+            display: grid;
+            gap: 12px;
+        }
+        
+        .option {
+            background: white;
+            padding: clamp(14px, 3.5vw, 16px);
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transition: all 0.2s;
+        }
+        
+        .option:hover {
+            border-color: #667eea;
+            background: #f9fafb;
+        }
+        
+        .option.selected {
+            border-color: #667eea;
+            background: #ede9fe;
+        }
+        
+        .option input[type="radio"] {
+            width: clamp(20px, 5vw, 24px);
+            height: clamp(20px, 5vw, 24px);
+            cursor: pointer;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        
+        .option-text {
+            flex: 1;
+            line-height: 1.5;
+            font-size: clamp(0.95rem, 3.5vw, 1.05rem);
+        }
+        
+        /* SUBMIT */
+        .submit-section {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: clamp(12px, 3vw, 15px);
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.1);
+            z-index: 998;
+            display: none;
+        }
+        
+        .submit-section.active { 
+            display: block; 
+        }
+        
+        .submit-btn {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            display: block;
+            padding: clamp(16px, 4vw, 18px);
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: clamp(1.1rem, 4vw, 1.2rem);
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        /* RESULT */
+        .result-container {
+            display: none;
+            padding: clamp(20px, 5vw, 30px);
+            text-align: center;
+        }
+        
+        .result-container.active { 
+            display: block; 
+        }
+        
+        .result-container h1 {
+            font-size: clamp(1.3rem, 5vw, 1.5rem);
+            line-height: 1.4;
+        }
+        
+        .score-circle {
+            width: clamp(150px, 40vw, 180px);
+            height: clamp(150px, 40vw, 180px);
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .score-value {
+            font-size: clamp(2.5rem, 10vw, 3.5rem);
+            font-weight: bold;
+        }
+        
+        .score-label {
+            font-size: clamp(1rem, 4vw, 1.1rem);
+            opacity: 0.9;
+        }
+        
+        .result-details {
+            background: #f9fafb;
+            padding: clamp(15px, 4vw, 20px);
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e5e7eb;
+            gap: 10px;
+        }
+        
+        .detail-row:last-child { 
+            border-bottom: none; 
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #6b7280;
+            font-size: clamp(0.85rem, 3.5vw, 0.95rem);
+        }
+        
+        .detail-value {
+            font-weight: bold;
+            color: #1f2937;
+            font-size: clamp(0.85rem, 3.5vw, 0.95rem);
+            text-align: right;
+        }
+        
+        .warning-message {
+            background: #fef2f2;
+            border: 2px solid #ef4444;
+            color: #991b1b;
+            padding: clamp(12px, 3vw, 14px);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+            font-weight: 600;
+            text-align: center;
+            font-size: clamp(0.85rem, 3.5vw, 0.95rem);
+        }
+        
+        .warning-message.active { 
+            display: block; 
+            animation: shake 0.5s; 
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .share-result-btn {
+            width: 100%;
+            padding: clamp(12px, 3.5vw, 14px);
+            background: #25D366;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: clamp(0.95rem, 4vw, 1rem);
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        
+        /* COUNTDOWN TIMER - MOBILE OPTIMIZED */
+        #countdownDisplay {
+            font-size: clamp(2.5rem, 10vw, 4rem);
+            font-weight: bold;
+            color: white;
+            font-family: monospace;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            letter-spacing: 0.05em;
+        }
+        
+        /* Mobile Specific Optimizations */
+        @media (max-width: 480px) {
+            .quiz-container {
+                box-shadow: none;
+            }
+            
+            .timer-container {
+                flex-wrap: nowrap;
+            }
+            
+            .progress-bar {
+                min-width: 30px;
+            }
+        }
+        
+        /* Tablet */
+        @media (min-width: 768px) and (max-width: 1024px) {
+            .quiz-body {
+                padding: 25px 30px;
+            }
+        }
+        
+        /* Large Screens */
+        @media (min-width: 1440px) {
+            .quiz-body {
+                padding: 30px 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div id="loadingState" class="loading">
+            <div class="spinner"></div>
+            <p>Quiz load हो रहा है...</p>
+        </div>
+
+        <!-- UNAUTHORIZED ACCESS SCREEN -->
+        <div id="unauthorizedScreen" class="unauthorized-screen">
+            <div class="unauthorized-icon">🚫</div>
+            <h2>अनधिकृत पहुंच!<br>Unauthorized Access!</h2>
+            
+            <div class="unauthorized-box">
+                <p><strong>❌ आपका Roll Number या Mobile Number गलत है!</strong></p>
+                <p>यह quiz केवल registered students के लिए है।</p>
+                <p><strong>समस्या:</strong></p>
+                <ul style="margin-left: 20px; margin-top: 10px; line-height: 1.8;">
+                    <li>Roll Number registered नहीं है</li>
+                    <li>Mobile Number match नहीं हो रहा</li>
+                    <li>गलत combination दिया गया है</li>
+                </ul>
+                <p style="margin-top: 15px; font-weight: bold; color: #ef4444;">
+                    कृपया अपना सही Roll Number और Mobile Number verify करें।
+                </p>
+                <p style="margin-top: 10px;">
+                    अगर आप registered हैं तो teacher से संपर्क करें।
+                </p>
+            </div>
+        </div>
+
+        <!-- ALREADY ATTEMPTED SCREEN -->
+        <div id="alreadyAttempted" class="already-attempted">
+            <div class="already-attempted-icon">🚫</div>
+            <h2>आपने पहले ही यह Quiz Attempt कर लिया है!</h2>
+            <p style="color: #6b7280; margin: 20px 0; font-size: clamp(0.9rem, 3.5vw, 1rem);">
+                एक student एक quiz को सिर्फ एक बार ही attempt कर सकता है।
+            </p>
+            
+            <div class="previous-result-box" id="previousResultBox">
+                <h3>📊 आपका Previous Result</h3>
+                <div id="previousResultContent"></div>
+            </div>
+            
+            <p style="color: #ef4444; font-weight: 600; margin: 20px 0; font-size: clamp(0.85rem, 3vw, 0.95rem);">
+                कृपया teacher से संपर्क करें।
+            </p>
+        </div>
+
+        <!-- LOCATION MODAL -->
+        <div class="location-modal" id="locationModal">
+            <div class="modal-content">
+                <div class="modal-icon">📍</div>
+                <h2>Location Permission Required</h2>
+                <p style="margin: 15px 0; line-height: 1.8;">
+                    Quiz security के लिए location verify होगा।<br><br>
+                    <strong style="color: #ef4444;">⚠️ Deny करने पर quiz block होगी!</strong>
+                </p>
+                <button class="modal-btn btn-allow" onclick="requestLocation()">
+                    ✅ Allow Location
+                </button>
+                <button class="modal-btn btn-deny" onclick="denyLocation()">
+                    ❌ Deny (Quiz Block होगी)
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB WARNING -->
+        <div class="warning-overlay" id="warningOverlay">
+            <div class="warning-content">
+                <h2 style="color: #ef4444;">⚠️ WARNING!</h2>
+                <p style="margin: 15px 0;">आपने tab switch/minimize किया!</p>
+                <div class="warning-count" id="warningCount">1</div>
+                <div class="warning-remaining">
+                    ⚠️ आप <strong><span id="remainingWarnings">6</span></strong> बार और switch कर सकते हैं!<br>
+                    <span style="font-size: 0.85em; margin-top: 5px; display: block;">7 warnings पर quiz auto-submit होगी!</span>
+                </div>
+                <p style="color: #ef4444; font-weight: bold; font-size: 0.9em;">
+                    कृपया quiz window में ही रहें!
+                </p>
+                <button class="continue-btn" onclick="closeWarning()">
+                    ✅ Quiz में वापस जाएं
+                </button>
+            </div>
+        </div>
+
+        <!-- QUIZ CONTENT -->
+        <div id="quizContent" style="display: none;">
+            <div class="quiz-header">
+                <h1 id="quizTitle">Radio Communication Quiz</h1>
+                <div class="quiz-info">
+                    <div class="info-item">
+                        <span>📝</span>
+                        <span id="totalQuestions">15 प्रश्न</span>
+                    </div>
+                    <div class="info-item">
+                        <span>⏱️</span>
+                        <span id="timeLimit">10 मिनट</span>
+                    </div>
+                    <div class="info-item">
+                        <span>📍</span>
+                        <span id="locationDisplay">Location...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timer-container" id="timerContainer">
+                <div class="timer" id="timer">
+                    <span>⏱️</span>
+                    <span id="timeDisplay">10:00</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="question-counter" id="questionCounter">0/15</div>
+            </div>
+
+            <div class="quiz-body">
+                <div id="warningMessage" class="warning-message">
+                    ⚠️ केवल 1 मिनट शेष है!
+                </div>
+
+                <div class="student-info">
+                    <div class="info-box">
+                        <strong>⚠️ महत्वपूर्ण निर्देश:</strong>
+                        <ul>
+                            <li>अपना सही Roll Number दर्ज करें</li>
+                            <li>वही Mobile Number दें जो registered है</li>
+                            <li>Name automatically fill हो जाएगा</li>
+                            <li>Location permission allow करें</li>
+                            <li>Tab switch न करें (7 warnings limit)</li>
+                            <li><strong>⚠️ केवल registered students ही quiz दे सकते हैं!</strong></li>
+                        </ul>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="studentRoll">Roll Number *</label>
+                        <input type="text" id="studentRoll" placeholder="अपना Roll Number दर्ज करें" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="studentMobile">मोबाइल नंबर * (10 अंक)</label>
+                        <input type="tel" id="studentMobile" placeholder="9876543210" pattern="[0-9]{10}" maxlength="10" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="studentName">नाम (Auto-filled from Database)</label>
+                        <input type="text" id="studentName" placeholder="Waiting for Roll & Mobile..." disabled>
+                    </div>
+
+                    <button class="start-quiz-btn" id="startQuizBtn" onclick="startQuizNow()" disabled>
+                        🚀 Verify & Start Quiz
+                    </button>
+                </div>
+
+                <div id="questionsSection" class="questions-section">
+                    <div id="questionsContainer"></div>
+                </div>
+            </div>
+
+            <div class="submit-section" id="submitSection">
+                <button class="submit-btn" id="submitBtn" onclick="submitQuiz()">
+                    ⏫ Quiz Submit करें (0/15 Answered)
+                </button>
+            </div>
+        </div>
+
+        <!-- RESULT -->
+        <div id="resultContainer" class="result-container">
+            <h1 style="color: #667eea; margin-bottom: 15px;">🎉 Quiz पूर्ण हुआ!</h1>
+            
+            <div class="score-circle">
+                <div class="score-value" id="scoreValue">0</div>
+                <div class="score-label">/ <span id="totalScore">15</span></div>
+            </div>
+
+            <h2 id="resultMessage" style="color: #374151; margin-bottom: 15px; font-size: clamp(1.1rem, 4vw, 1.2rem);">बधाई हो!</h2>
+
+            <div class="result-details">
+                <div class="detail-row">
+                    <span class="detail-label">नाम</span>
+                    <span class="detail-value" id="resultName">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Roll Number</span>
+                    <span class="detail-value" id="resultRoll">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">मोबाइल</span>
+                    <span class="detail-value" id="resultMobile">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">सही उत्तर</span>
+                    <span class="detail-value" style="color: #10b981;" id="resultCorrect">0</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">गलत उत्तर</span>
+                    <span class="detail-value" style="color: #ef4444;" id="resultWrong">0</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">प्रतिशत</span>
+                    <span class="detail-value" style="color: #667eea;" id="resultPercentage">0%</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">समय लिया</span>
+                    <span class="detail-value" id="timeTaken">-</span>
+                </div>
+            </div>
+
+            <button class="share-result-btn" onclick="shareResultToWhatsApp()">
+                📱 WhatsApp पर Share करें
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getDatabase, ref, get, set, push } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC1qFHjx_ojBOlyJLGENttpwmIVot9Qk8U",
+            authDomain: "ao-trg-quiz-system.firebaseapp.com",
+            databaseURL: "https://ao-trg-quiz-system-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "ao-trg-quiz-system",
+            storageBucket: "ao-trg-quiz-system.firebasestorage.app",
+            messagingSenderId: "1055311637803",
+            appId: "1:1055311637803:web:65d262f394858220e3a96e"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+
+        let quizData = null;
+        let studentRegistry = null;
+        let locationData = null;
+        let selectedQuestions = [];
+        let userAnswers = {};
+        let timerInterval = null;
+        let startTime = null;
+        let timeRemaining = 0;
+        let quizStarted = false;
+        let tabSwitchCount = 0;
+        let deviceFingerprint = null;
+        const MAX_WARNINGS = 7;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const quizId = urlParams.get('id');
+
+        if (!quizId) {
+            document.getElementById('loadingState').innerHTML = '<h2 style="color: #ef4444;">❌ Invalid Quiz Link</h2>';
+        } else {
+            generateDeviceFingerprint();
+            initializeQuiz();
+        }
+
+        function generateDeviceFingerprint() {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.textBaseline = 'top';
+            ctx.font = '14px Arial';
+            ctx.fillText('Browser Fingerprint', 2, 2);
+            const canvasData = canvas.toDataURL();
+            
+            const fingerprint = {
+                userAgent: navigator.userAgent,
+                language: navigator.language,
+                platform: navigator.platform,
+                screenResolution: `${screen.width}x${screen.height}`,
+                colorDepth: screen.colorDepth,
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                canvasFingerprint: canvasData.substring(0, 100),
+                hardwareConcurrency: navigator.hardwareConcurrency,
+                deviceMemory: navigator.deviceMemory || 'unknown'
+            };
+            
+            const fingerprintString = JSON.stringify(fingerprint);
+            deviceFingerprint = btoa(fingerprintString).substring(0, 50);
+            
+            console.log('Device Fingerprint Generated:', deviceFingerprint);
+        }
+
+        async function initializeQuiz() {
+            try {
+                const quizRef = ref(database, `quizzes/${quizId}`);
+                const quizSnapshot = await get(quizRef);
+
+                if (!quizSnapshot.exists()) {
+                    throw new Error('Quiz not found');
+                }
+
+                quizData = quizSnapshot.val();
+                console.log('Quiz loaded:', quizData);
+
+                const registryRef = ref(database, `studentRegistry/${quizId}`);
+                const registrySnapshot = await get(registryRef);
+
+                if (!registrySnapshot.exists()) {
+                    throw new Error('Student registry not found');
+                }
+
+                studentRegistry = registrySnapshot.val();
+                console.log('Student Registry loaded:', Object.keys(studentRegistry).length, 'students');
+
+                if (quizData.accessWindow?.enabled) {
+                    const now = new Date();
+                    const start = new Date(quizData.accessWindow.startTime);
+                    const end = new Date(quizData.accessWindow.endTime);
+
+                    if (now < start) {
+                        showCountdownToStart(start);
+                        return;
+                    }
+
+                    if (now > end) {
+                        document.getElementById('loadingState').innerHTML = 
+                            `<div style="text-align: center; padding: 40px 20px;">
+                                <div style="font-size: clamp(4rem, 15vw, 6rem); margin-bottom: 20px;">❌</div>
+                                <h2 style="color: #ef4444; font-size: clamp(1.5rem, 6vw, 2rem); margin-bottom: 15px;">Quiz का समय समाप्त हो गया!</h2>
+                                <div style="background: #fee2e2; border: 2px solid #ef4444; border-radius: 12px; padding: 20px; margin: 20px auto; max-width: 400px;">
+                                    <p style="color: #991b1b; font-size: clamp(0.95rem, 4vw, 1.1rem); margin-bottom: 10px;">
+                                        <strong>End Time:</strong><br>
+                                        ${end.toLocaleString('hi-IN', { 
+                                            dateStyle: 'full', 
+                                            timeStyle: 'short' 
+                                        })}
+                                    </p>
+                                    <p style="color: #991b1b; margin-top: 15px; font-size: clamp(0.85rem, 3.5vw, 0.95rem);">
+                                        अब आप यह quiz attempt नहीं कर सकते।<br>
+                                        कृपया teacher से संपर्क करें।
+                                    </p>
+                                </div>
+                            </div>`;
+                        return;
+                    }
+                }
+
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('locationModal').classList.add('active');
+
+            } catch (error) {
+                document.getElementById('loadingState').innerHTML = '<h2 style="color: #ef4444;">❌ Quiz नहीं मिला!</h2>';
+                console.error(error);
+            }
+        }
+
+        function showCountdownToStart(startTime) {
+            document.getElementById('loadingState').innerHTML = `
+                <div style="text-align: center; padding: clamp(30px, 8vw, 40px) 20px;">
+                    <div style="font-size: clamp(4rem, 15vw, 6rem); margin-bottom: 20px; animation: bounce 2s infinite;">⏰</div>
+                    
+                    <h2 style="color: #667eea; font-size: clamp(1.5rem, 6vw, 2rem); margin-bottom: 15px;">
+                        Quiz शुरू होने में...
+                    </h2>
+                    
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 20px; padding: clamp(25px, 7vw, 30px); margin: 30px auto; max-width: 400px; box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);">
+                        <div id="countdownDisplay">--:--:--</div>
+                    </div>
+                    
+                    <div style="background: #fef9c3; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin: 20px auto; max-width: 500px;">
+                        <p style="color: #92400e; font-size: clamp(0.95rem, 4vw, 1.1rem); margin-bottom: 10px;">
+                            <strong>📅 Quiz Start Time:</strong><br>
+                            ${startTime.toLocaleString('hi-IN', { 
+                                dateStyle: 'full', 
+                                timeStyle: 'short' 
+                            })}
+                        </p>
+                        <p style="color: #92400e; margin-top: 15px; font-weight: 600; font-size: clamp(0.85rem, 3.5vw, 0.95rem);">
+                            ⏳ Countdown के बाद automatic quiz शुरू होगी!
+                        </p>
+                    </div>
+                    
+                    <div style="background: #dbeafe; border: 2px solid #3b82f6; border-radius: 12px; padding: 15px; margin: 20px auto; max-width: 500px; text-align: left;">
+                        <strong style="color: #1e40af; font-size: clamp(0.95rem, 4vw, 1.1rem);">💡 तैयारी करें:</strong>
+                        <ul style="margin-left: 20px; color: #1e3a8a; line-height: 1.8; margin-top: 10px; font-size: clamp(0.85rem, 3.5vw, 0.95rem);">
+                            <li>अपना Roll Number और Mobile ready रखें</li>
+                            <li>Location permission allow करने के लिए तैयार रहें</li>
+                            <li>Internet connection stable रखें</li>
+                            <li>Tab switch न करें quiz के दौरान</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <style>
+                    @keyframes bounce {
+                        0%, 100% { transform: translateY(0); }
+                        50% { transform: translateY(-20px); }
+                    }
+                </style>
+            `;
+
+            const countdownInterval = setInterval(() => {
+                const now = new Date();
+                const diff = startTime - now;
+
+                if (diff <= 0) {
+                    clearInterval(countdownInterval);
+                    document.getElementById('loadingState').innerHTML = `
+                        <div class="spinner"></div>
+                        <p style="color: #10b981; font-weight: bold; font-size: clamp(1rem, 4vw, 1.2rem); margin-top: 20px;">
+                            ✅ Quiz शुरू हो रही है...<br>
+                            Page reload हो रहा है...
+                        </p>
+                    `;
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 2000);
+                    return;
+                }
+
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                const displayElem = document.getElementById('countdownDisplay');
+                if (displayElem) {
+                    displayElem.textContent = 
+                        `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                    
+                    if (diff < 60000) {
+                        displayElem.style.color = '#fef3c7';
+                        displayElem.style.animation = 'pulse 1s infinite';
+                    }
+                }
+            }, 1000);
+        }
+
+        window.requestLocation = function() {
+            if (!navigator.geolocation) {
+                alert('❌ Browser location support नहीं करता!');
+                return;
+            }
+
+            document.getElementById('locationModal').classList.remove('active');
+            document.getElementById('loadingState').style.display = 'block';
+            document.getElementById('loadingState').innerHTML = 
+                '<div class="spinner"></div><p>📍 Location capture हो रही है...</p>';
+
+            navigator.geolocation.getCurrentPosition(
+                async (position) => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    const accuracy = position.coords.accuracy;
+
+                    try {
+                        const response = await fetch(
+                            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=18`,
+                            { headers: { 'User-Agent': 'Quiz-System' } }
+                        );
+                        const data = await response.json();
+
+                        const city = data.address?.city || data.address?.town || 'Unknown';
+                        const state = data.address?.state || 'Unknown';
+
+                        locationData = {
+                            latitude: lat,
+                            longitude: lon,
+                            accuracy: Math.round(accuracy),
+                            address: data.display_name || 'N/A',
+                            city,
+                            state,
+                            timestamp: new Date().toISOString()
+                        };
+
+                        document.getElementById('locationDisplay').textContent = `${city}, ${state}`;
+                    } catch (err) {
+                        console.error('Geocoding error:', err);
+                        locationData = {
+                            latitude: lat,
+                            longitude: lon,
+                            accuracy: Math.round(accuracy),
+                            city: 'Unknown',
+                            state: 'Unknown',
+                            timestamp: new Date().toISOString()
+                        };
+                        document.getElementById('locationDisplay').textContent = 'Location Captured';
+                    }
+
+                    document.getElementById('loadingState').style.display = 'none';
+                    document.getElementById('quizContent').style.display = 'block';
+                    displayQuiz();
+
+                    console.log('Location captured:', locationData);
+                },
+                (error) => {
+                    console.error('Location error:', error);
+                    alert('❌ Location denied!\n\nQuiz block होगी।');
+                    denyLocation();
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        };
+
+        window.denyLocation = function() {
+            document.getElementById('locationModal').classList.remove('active');
+            document.getElementById('loadingState').innerHTML = 
+                '<h2 style="color: #ef4444;">🚫 Location Required</h2>' +
+                '<p style="margin-top: 15px;">Refresh और allow करें</p>';
+        };
+
+        function displayQuiz() {
+            document.getElementById('quizTitle').textContent = quizData.title;
+            document.getElementById('totalQuestions').textContent = `${quizData.questionsPerQuiz} प्रश्न`;
+            document.getElementById('timeLimit').textContent = `${quizData.timeLimit} मिनट`;
+        }
+
+        // REAL-TIME STUDENT VERIFICATION
+        let verificationTimeout = null;
+
+        function verifyStudentRealTime() {
+            const roll = document.getElementById('studentRoll').value.trim().toUpperCase();
+            const mobile = document.getElementById('studentMobile').value.trim();
+            const nameField = document.getElementById('studentName');
+            const startBtn = document.getElementById('startQuizBtn');
+
+            nameField.value = '';
+            nameField.style.background = '#f3f4f6';
+            nameField.style.color = '#6b7280';
+
+            if (!roll || !mobile || mobile.length !== 10) {
+                nameField.value = '';
+                nameField.placeholder = 'Waiting for Roll & Mobile...';
+                startBtn.disabled = true;
+                return;
+            }
+
+            nameField.value = 'VERIFYING...';
+            nameField.placeholder = '';
+
+            if (verificationTimeout) {
+                clearTimeout(verificationTimeout);
+            }
+
+            verificationTimeout = setTimeout(() => {
+                if (!studentRegistry || !studentRegistry[roll]) {
+                    nameField.value = '❌ INVALID ROLL NUMBER';
+                    nameField.style.background = '#fee2e2';
+                    nameField.style.color = '#991b1b';
+                    startBtn.disabled = true;
+                    console.error('Roll not found:', roll);
+                    return;
+                }
+
+                const registeredStudent = studentRegistry[roll];
+
+                if (registeredStudent.mobile !== mobile) {
+                    nameField.value = '❌ WRONG MOBILE NUMBER';
+                    nameField.style.background = '#fee2e2';
+                    nameField.style.color = '#991b1b';
+                    startBtn.disabled = true;
+                    console.error('Mobile mismatch. Expected:', registeredStudent.mobile, 'Got:', mobile);
+                    return;
+                }
+
+                nameField.value = registeredStudent.name;
+                nameField.style.background = '#d1fae5';
+                nameField.style.color = '#065f46';
+                startBtn.disabled = false;
+                console.log('✅ Student verified:', registeredStudent);
+            }, 500);
+        }
+
+        document.getElementById('studentRoll').addEventListener('input', (e) => {
+            e.target.value = e.target.value.toUpperCase();
+            verifyStudentRealTime();
+        });
+        
+        document.getElementById('studentMobile').addEventListener('input', verifyStudentRealTime);
+
+        async function checkIfAlreadyAttempted(roll) {
+            try {
+                const resultsRef = ref(database, 'quizResults');
+                const resultsSnapshot = await get(resultsRef);
+
+                if (resultsSnapshot.exists()) {
+                    const allResults = Object.values(resultsSnapshot.val());
+                    
+                    const existingAttempt = allResults.find(r => 
+                        r.studentRoll === roll && r.quizId === quizId
+                    );
+
+                    if (existingAttempt) {
+                        return existingAttempt;
+                    }
+
+                    const deviceAttempt = allResults.find(r => 
+                        r.deviceFingerprint === deviceFingerprint && r.quizId === quizId
+                    );
+
+                    if (deviceAttempt) {
+                        return deviceAttempt;
+                    }
+                }
+
+                return null;
+            } catch (error) {
+                console.error('Error checking attempts:', error);
+                return null;
+            }
+        }
+
+        function showAlreadyAttemptedScreen(previousResult) {
+            document.getElementById('quizContent').style.display = 'none';
+            document.getElementById('alreadyAttempted').classList.add('active');
+
+            const resultContent = `
+                <div class="result-row">
+                    <span class="result-label">Score</span>
+                    <span class="result-value">${previousResult.score}/${previousResult.totalQuestions}</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Percentage</span>
+                    <span class="result-value" style="color: #667eea;">${previousResult.percentage}%</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">सही उत्तर</span>
+                    <span class="result-value" style="color: #10b981;">${previousResult.correctAnswers}</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">गलत उत्तर</span>
+                    <span class="result-value" style="color: #ef4444;">${previousResult.wrongAnswers}</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Submitted</span>
+                    <span class="result-value">${new Date(previousResult.submittedAt).toLocaleString('hi-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    })}</span>
+                </div>
+            `;
+
+            document.getElementById('previousResultContent').innerHTML = resultContent;
+        }
+
+        function showUnauthorizedScreen() {
+            document.getElementById('quizContent').style.display = 'none';
+            document.getElementById('unauthorizedScreen').classList.add('active');
+        }
+
+        window.startQuizNow = async function() {
+            const roll = document.getElementById('studentRoll').value.trim().toUpperCase();
+            const mobile = document.getElementById('studentMobile').value.trim();
+            const name = document.getElementById('studentName').value.trim();
+
+            if (!roll || !mobile || !name || name.includes('❌') || name === 'VERIFYING...') {
+                alert('⚠️ कृपया valid Roll Number और Mobile Number दर्ज करें!');
+                return;
+            }
+
+            if (!locationData) {
+                alert('❌ Location data नहीं मिला! Page refresh करें।');
+                return;
+            }
+
+            document.getElementById('startQuizBtn').disabled = true;
+            document.getElementById('startQuizBtn').textContent = 'Checking previous attempts...';
+
+            const previousAttempt = await checkIfAlreadyAttempted(roll);
+
+            if (previousAttempt) {
+                console.log('Already attempted:', previousAttempt);
+                showAlreadyAttemptedScreen(previousAttempt);
+                return;
+            }
+
+            document.getElementById('startQuizBtn').textContent = 'Starting...';
+            window.studentData = { name, roll, mobile };
+
+            document.querySelector('.student-info').style.display = 'none';
+            document.getElementById('questionsSection').classList.add('active');
+            document.getElementById('timerContainer').classList.add('active');
+            document.getElementById('submitSection').classList.add('active');
+
+            loadQuestions(roll);
+            startTimer();
+            setupSecurity();
+        };
+
+        function loadQuestions(rollNumber) {
+            const rollNum = parseInt(rollNumber) || 0;
+            const version = (rollNum % 10) || 10;
+
+            const allQ = [...quizData.questions];
+            
+            for (let i = allQ.length - 1; i > 0; i--) {
+                const j = Math.floor(((version * (i + 1)) % allQ.length));
+                [allQ[i], allQ[j]] = [allQ[j], allQ[i]];
+            }
+
+            selectedQuestions = allQ.slice(0, quizData.questionsPerQuiz);
+
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = selectedQuestions.map((q, index) => `
+                <div class="question-card" id="card-${index}">
+                    <div class="question-text">
+                        <strong>प्रश्न ${index + 1}:</strong> ${q.question}
+                    </div>
+                    <div class="options">
+                        <label class="option" onclick="selectOption(${index}, 'A')">
+                            <input type="radio" name="q${index}" value="A">
+                            <span class="option-text">${q.optionA}</span>
+                        </label>
+                        <label class="option" onclick="selectOption(${index}, 'B')">
+                            <input type="radio" name="q${index}" value="B">
+                            <span class="option-text">${q.optionB}</span>
+                        </label>
+                        <label class="option" onclick="selectOption(${index}, 'C')">
+                            <input type="radio" name="q${index}" value="C">
+                            <span class="option-text">${q.optionC}</span>
+                        </label>
+                        <label class="option" onclick="selectOption(${index}, 'D')">
+                            <input type="radio" name="q${index}" value="D">
+                            <span class="option-text">${q.optionD}</span>
+                        </label>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.selectOption = function(questionIndex, option) {
+            userAnswers[questionIndex] = option;
+            
+            const options = document.querySelectorAll(`input[name="q${questionIndex}"]`);
+            options.forEach(opt => opt.parentElement.classList.remove('selected'));
+            
+            const selected = document.querySelector(`input[name="q${questionIndex}"][value="${option}"]`);
+            if (selected) {
+                selected.parentElement.classList.add('selected');
+                selected.checked = true;
+            }
+
+            document.getElementById(`card-${questionIndex}`).classList.add('answered');
+            updateProgress();
+        };
+
+        function updateProgress() {
+            const answered = Object.keys(userAnswers).length;
+            const total = selectedQuestions.length;
+            const percentage = (answered / total) * 100;
+
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('questionCounter').textContent = `${answered}/${total}`;
+            
+            const submitBtn = document.getElementById('submitBtn');
+            if (answered === total) {
+                submitBtn.innerHTML = `✅ Quiz Submit करें (${answered}/${total} Complete)`;
+                submitBtn.style.background = 'linear-gradient(90deg, #10b981 0%, #059669 100%)';
+            } else {
+                submitBtn.innerHTML = `⏫ Quiz Submit करें (${answered}/${total} Answered)`;
+            }
+        }
+
+        function startTimer() {
+            startTime = Date.now();
+            timeRemaining = quizData.timeLimit * 60;
+            quizStarted = true;
+
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                document.getElementById('timeDisplay').textContent = 
+                    `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+                if (timeRemaining === 60) {
+                    document.getElementById('warningMessage').classList.add('active');
+                    document.getElementById('timer').classList.add('warning');
+                }
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    alert('⏰ समय समाप्त! Auto-submitting...');
+                    submitQuiz(true);
+                }
+            }, 1000);
+        }
+
+        window.submitQuiz = async function(isAutoSubmit = false) {
+            if (!quizStarted) return;
+
+            if (!isAutoSubmit) {
+                const answered = Object.keys(userAnswers).length;
+                const total = selectedQuestions.length;
+                const unanswered = total - answered;
+
+                let confirmMessage = '';
+                
+                if (answered === 0) {
+                    alert('⚠️ आपने एक भी प्रश्न का उत्तर नहीं दिया है!\n\nकृपया सभी प्रश्नों के उत्तर दें।');
+                    return;
+                } else if (answered < total) {
+                    confirmMessage = `⚠️ महत्वपूर्ण!\n\n` +
+                                    `📊 कुल प्रश्न: ${total}\n` +
+                                    `✅ उत्तर दिए: ${answered}\n` +
+                                    `❌ बाकी हैं: ${unanswered}\n\n` +
+                                    `आप अभी सिर्फ ${answered} प्रश्नों के उत्तर पर ही submit कर रहे हैं!\n\n` +
+                                    `बाकी ${unanswered} प्रश्नों के लिए कोई marks नहीं मिलेंगे।\n\n` +
+                                    `क्या आप वाकई अभी submit करना चाहते हैं?`;
+                    
+                    if (!confirm(confirmMessage)) return;
+                } else {
+                    confirmMessage = `✅ आपने सभी ${total} प्रश्नों के उत्तर दे दिए हैं!\n\n` +
+                                    `क्या आप Quiz Submit करना चाहते हैं?\n\n` +
+                                    `⚠️ Submit के बाद आप answers change नहीं कर सकेंगे!`;
+                    
+                    if (!confirm(confirmMessage)) return;
+                }
+            }
+
+            clearInterval(timerInterval);
+            quizStarted = false;
+            
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').textContent = 'Submitting...';
+
+            let correct = 0;
+            selectedQuestions.forEach((q, i) => {
+                const userAns = userAnswers[i];
+                if (userAns) {
+                    const userText = q['option' + userAns];
+                    const correctText = q.correctAnswer;
+                    if (userText && correctText && 
+                        userText.trim().toLowerCase() === correctText.trim().toLowerCase()) {
+                        correct++;
+                    }
+                }
+            });
+
+            const score = correct;
+            const percentage = Math.round((score / selectedQuestions.length) * 100);
+            const wrong = selectedQuestions.length - correct;
+            const timeTakenSeconds = (quizData.timeLimit * 60) - timeRemaining;
+            const timeTakenMin = Math.floor(timeTakenSeconds / 60);
+            const timeTakenSec = timeTakenSeconds % 60;
+
+            const resultRef = push(ref(database, 'quizResults'));
+            await set(resultRef, {
+                quizId,
+                studentName: window.studentData.name,
+                studentRoll: window.studentData.roll,
+                studentMobile: window.studentData.mobile,
+                location: locationData,
+                deviceFingerprint: deviceFingerprint,
+                score,
+                totalQuestions: selectedQuestions.length,
+                correctAnswers: correct,
+                wrongAnswers: wrong,
+                percentage,
+                timeTaken: `${timeTakenMin}:${timeTakenSec.toString().padStart(2, '0')}`,
+                tabSwitches: tabSwitchCount,
+                submittedAt: new Date().toISOString(),
+                weekNumber: quizData.weekNumber
+            });
+
+            showResults(score, correct, wrong, percentage, `${timeTakenMin}:${timeTakenSec.toString().padStart(2, '0')}`);
+        };
+
+        function showResults(score, correct, wrong, percentage, timeTaken) {
+            document.getElementById('quizContent').style.display = 'none';
+            document.getElementById('resultContainer').classList.add('active');
+
+            document.getElementById('scoreValue').textContent = score;
+            document.getElementById('totalScore').textContent = selectedQuestions.length;
+            document.getElementById('resultName').textContent = window.studentData.name;
+            document.getElementById('resultRoll').textContent = window.studentData.roll;
+            document.getElementById('resultMobile').textContent = window.studentData.mobile;
+            document.getElementById('resultCorrect').textContent = correct;
+            document.getElementById('resultWrong').textContent = wrong;
+            document.getElementById('resultPercentage').textContent = percentage + '%';
+            document.getElementById('timeTaken').textContent = timeTaken;
+
+            let message = '';
+            if (percentage >= 90) message = '🌟 उत्कृष्ट! Outstanding!';
+            else if (percentage >= 75) message = '🎉 बहुत अच्छा! Great!';
+            else if (percentage >= 60) message = '👍 अच्छा प्रयास! Good!';
+            else message = '💪 Practice More!';
+
+            document.getElementById('resultMessage').textContent = message;
+
+            window.quizResult = {
+                name: window.studentData.name,
+                roll: window.studentData.roll,
+                mobile: window.studentData.mobile,
+                score,
+                total: selectedQuestions.length,
+                correct,
+                wrong,
+                percentage,
+                timeTaken,
+                weekNumber: quizData.weekNumber
+            };
+        }
+
+        window.shareResultToWhatsApp = function() {
+            const r = window.quizResult;
+            const message = `📝 *Quiz Result - Week ${r.weekNumber}*\n\n` +
+                          `👤 नाम: ${r.name}\n` +
+                          `🎓 Roll: ${r.roll}\n` +
+                          `📱 Mobile: ${r.mobile}\n` +
+                          `💯 Score: ${r.score}/${r.total}\n` +
+                          `✅ सही: ${r.correct}\n` +
+                          `❌ गलत: ${r.wrong}\n` +
+                          `📈 प्रतिशत: ${r.percentage}%\n` +
+                          `⏱️ समय: ${r.timeTaken}\n\n` +
+                          `${r.percentage >= 60 ? '🎉 Pass!' : '📚 Better Luck!'}`;
+
+            window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
+        };
+
+        function setupSecurity() {
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden && quizStarted) handleTabSwitch();
+            });
+
+            window.addEventListener('blur', () => {
+                if (quizStarted) handleTabSwitch();
+            });
+
+            document.addEventListener('contextmenu', (e) => {
+                if (quizStarted) e.preventDefault();
+            });
+
+            document.addEventListener('copy', (e) => {
+                if (quizStarted) e.preventDefault();
+            });
+
+            document.addEventListener('paste', (e) => {
+                if (quizStarted) e.preventDefault();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (quizStarted && (e.ctrlKey || e.metaKey)) {
+                    if (['c', 'v', 'x', 'a', 'u', 's', 'p'].includes(e.key.toLowerCase())) {
+                        e.preventDefault();
+                    }
+                }
+            });
+        }
+
+        function handleTabSwitch() {
+            tabSwitchCount++;
+            document.getElementById('warningCount').textContent = tabSwitchCount;
+            
+            const remaining = MAX_WARNINGS - tabSwitchCount;
+            document.getElementById('remainingWarnings').textContent = remaining;
+            
+            document.getElementById('warningOverlay').classList.add('active');
+
+            if (tabSwitchCount >= MAX_WARNINGS) {
+                document.getElementById('warningOverlay').classList.remove('active');
+                alert('❌ 7 warnings complete!\n\nQuiz auto-submitting...');
+                submitQuiz(true);
+            }
+        }
+
+        window.closeWarning = function() {
+            document.getElementById('warningOverlay').classList.remove('active');
+        };
+
+        window.addEventListener('beforeunload', (e) => {
+            if (quizStarted) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+    </script>
+    <!-- Service Worker Registration -->
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+            .then(reg => console.log('✅ Service Worker registered'))
+            .catch(err => console.log('❌ SW registration failed:', err));
+    });
+}
+</script>
+</body>
+</html>
+</body>
+
+</html>
